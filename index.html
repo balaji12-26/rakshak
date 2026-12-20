@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rakshak | Ask before you pay</title>
+<!-- everything is local: run "npm install" once, then serve this folder -->
+<link rel="stylesheet" href="node_modules/@fontsource-variable/fraunces/wght.css">
+<link rel="stylesheet" href="node_modules/@fontsource-variable/fraunces/wght-italic.css">
+<link rel="stylesheet" href="node_modules/@fontsource-variable/anek-latin/wght.css">
+<link rel="stylesheet" href="node_modules/@fontsource-variable/anek-telugu/wght.css">
+<link rel="stylesheet" href="node_modules/lenis/dist/lenis.css">
+<style>
+/* Tone: ink and bone only. The three risk colours are the only colour on the page. */
+:root{
+  --ink:#161513; --bone:#F1EDE4; --white:#FFFFFF;
+  --red:#C62828; --amber:#EF8F00; --green:#5F7A6B;
+  --ink-2:rgba(22,21,19,.72);      /* secondary text on light */
+  --ink-line:rgba(22,21,19,.16);
+  --ink-tint:rgba(22,21,19,.06);
+  --bone-2:rgba(241,237,228,.78);  /* secondary text on dark */
+  --bone-line:rgba(241,237,228,.22);
+  --shadow:0 0 0 1px var(--ink-line);                      /* hairline, no drop shadows */
+  --display:"Fraunces Variable",Georgia,serif;             /* headlines and big numbers */
+  --en:"Anek Latin Variable","Anek Telugu Variable",system-ui,sans-serif;
+  --te:"Anek Telugu Variable","Anek Latin Variable",system-ui,sans-serif;
+}
+/* accent = the opposite tone of whatever surface you are on */
+.dark,.bar{--accent:var(--bone);--on-accent:var(--ink)}
+.light,.screen{--accent:var(--ink);--on-accent:var(--bone)}
+*{box-sizing:border-box;margin:0}
+html{font-size:clamp(17px,1.15vw + 8px,22px)}
+body{font-family:var(--en);color:var(--ink);background:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.te{font-family:var(--te);line-height:1.6}
+section{padding:clamp(72px,11vh,150px) clamp(20px,6vw,96px);position:relative}
+.wrap{max-width:1280px;margin:0 auto}
+.dark{background:var(--ink);color:var(--bone)}
+.light{background:var(--bone);color:var(--ink)}
+.eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:1.2rem}
+.dark .eyebrow{color:var(--accent)}
+.light .eyebrow{color:var(--ink-2)}
+h1{font-size:clamp(2.8rem,6.6vw,6.2rem);line-height:1.02;font-weight:700;letter-spacing:-.03em}
+h2{font-size:clamp(2rem,4.2vw,3.8rem);line-height:1.1;font-weight:700;letter-spacing:-.025em}
+h3{font-size:1.25rem;font-weight:700}
+p.lead{font-size:1.25rem;max-width:34em}
+.dark p.lead{color:var(--bone-2)}
+.light p.lead{color:var(--ink-2)}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.dark :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.light :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+/* buttons take the opposite tone of their surface */
+.btn,.cta,.play,.icon{background:var(--accent);color:var(--on-accent);font-weight:600;transition:transform .15s}
+.chip{background:transparent;color:var(--ink);border:1px solid var(--ink);font-weight:500;transition:background .2s,color .2s}
+.chip:hover{background:var(--ink);color:var(--bone)}
+.btn:hover,.cta:hover,.play:hover,.icon:hover{transform:translateY(-2px)}
+.btn{padding:.75rem 1.4rem;border-radius:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* phone frame */
+.phone{width:min(100%,340px);aspect-ratio:9/18.5;background:var(--ink);border-radius:44px;padding:12px;box-shadow:0 0 0 2px var(--bone-line),0 40px 80px -30px rgba(22,21,19,.6);position:relative;flex:none}
+.phone::before{content:"";position:absolute;top:22px;left:50%;width:84px;height:22px;margin-left:-42px;background:var(--ink);border-radius:20px;z-index:3}
+.screen{width:100%;height:100%;border-radius:33px;background:var(--bone);overflow:hidden;position:relative;display:flex;flex-direction:column;color:var(--ink)}
+.bar{background:var(--ink);color:var(--bone);padding:46px 16px 12px;font-weight:600;font-size:.82rem;display:flex;align-items:center;gap:10px}
+.bar i{width:30px;height:30px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-style:normal;font-weight:700;color:var(--on-accent);font-size:.8rem}
+.bubble{background:var(--white);border-radius:6px 18px 18px 18px;padding:12px 14px;font-size:.8rem;line-height:1.45;max-width:88%;box-shadow:var(--shadow)}
+.bubble.me{border-radius:18px 6px 18px 18px;align-self:flex-end;border-right:5px solid var(--accent)}
+
+/* 1 hero */
+.hero{min-height:100vh;display:flex;align-items:center}
+.hero .wrap{display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(32px,6vw,96px);align-items:center;width:100%}
+.hero .te-line{font-family:var(--te);font-size:clamp(1.4rem,2.6vw,2.3rem);font-weight:600;color:var(--accent);margin:1.6rem 0 1.2rem}
+.cta{display:inline-block;margin-top:2rem;padding:.95rem 1.7rem;border-radius:999px;text-decoration:none}
+.hero .phone{justify-self:center}
+.hero .chat{flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:10px}
+.caret::after{content:"";display:inline-block;width:2px;height:1em;background:var(--ink);margin-left:2px;vertical-align:-2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.verdict{position:absolute;left:10px;right:10px;bottom:10px;background:var(--red);color:var(--white);border-radius:24px;padding:18px 18px 20px;font-family:var(--te)}
+.verdict b{display:block;font-size:1.35rem;line-height:1.35}
+.verdict span{font-size:.95rem}
+.verdict small{display:block;font-family:var(--en);font-size:.7rem;font-weight:600;margin-top:6px}
+
+/* 2 problem */
+.problem{border-top:1px solid var(--bone-line)}
+.reveal .w{display:inline-block}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(28px,5vw,72px) clamp(24px,5vw,80px);margin-top:clamp(48px,8vh,96px)}
+.stat{border-top:2px solid var(--bone-line);padding-top:1.4rem}
+.stat .big{font-size:clamp(3rem,7.4vw,7rem);font-weight:700;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;color:var(--bone)}
+.stat .big small{font-size:.32em;letter-spacing:0;font-weight:700;margin-left:.2em;color:var(--accent)}
+.stat p{margin-top:.7rem;font-size:1.05rem;color:var(--bone-2);max-width:22em}
+.problem .after{margin-top:clamp(48px,8vh,96px);font-size:1.3rem;max-width:36em;border-left:4px solid var(--accent);padding-left:1.2rem}
+
+/* 3 try it */
+.try .wrap{display:grid;grid-template-columns:1fr minmax(340px,460px);gap:clamp(32px,5vw,80px);align-items:start}
+.demo-tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:1.5px solid var(--ink-line);color:var(--ink-2);padding:.25rem .6rem;border-radius:999px;margin-left:.6rem;vertical-align:middle}
+.demo-tag[hidden]{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.6rem 0 2rem}
+.chip{padding:.65rem 1.15rem;border-radius:999px;font-size:.95rem}
+.qs{border-radius:22px;padding:1.3rem 1.4rem;background:var(--white);box-shadow:var(--shadow)}
+.qs h3{margin-bottom:.3rem}
+.qs>p{color:var(--ink-2);font-size:.9rem;margin-bottom:.8rem}
+.q{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem 0;border-top:1px solid var(--ink-line);font-size:.98rem}
+.yn{display:flex;gap:.4rem;flex:none}
+.yn button{min-width:3.4rem;padding:.4rem .7rem;border-radius:10px;border:2px solid var(--ink);background:var(--white);color:var(--ink);font-weight:700;font-size:.9rem}
+.yn button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.qs .btn{margin-top:.9rem;width:100%}
+
+.chatphone{background:var(--ink);border-radius:40px;padding:11px;box-shadow:0 40px 80px -40px rgba(22,21,19,.55);position:sticky;top:24px}
+.chatphone .screen{border-radius:30px;height:min(760px,86vh)}
+.chatphone .bar{padding-top:16px;font-size:.95rem}
+.log{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.log>*{flex:none}
+.log .bubble{font-size:.95rem;max-width:92%}
+.log .bubble img{display:block;max-width:100%;max-height:180px;border-radius:10px}
+.dg{font-variant-numeric:tabular-nums;border-radius:4px;padding:0 2px}
+.dg.masked{background:var(--ink-line);letter-spacing:.08em}
+.rk{border-radius:4px;padding:1px 2px;transition:background .2s,box-shadow .2s}
+.rk.hit{background:rgba(198,40,40,.14);box-shadow:0 0 0 2px rgba(198,40,40,.6)}
+.drops{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-self:flex-end;max-width:96%}
+.drop{background:var(--ink);color:var(--bone);font-size:.74rem;font-weight:600;padding:.3rem .65rem;border-radius:999px}
+.typing{display:flex;gap:5px;padding:14px 16px;width:auto}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--ink-2);animation:dot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{opacity:.3}30%{opacity:1}}
+.result{background:var(--white);border-radius:6px 20px 20px 20px;overflow:hidden;max-width:96%;box-shadow:var(--shadow)}
+.banner{position:relative;background:var(--ink-line);padding:14px 16px;min-height:74px;overflow:hidden}
+.flood{position:absolute;inset:0;background:var(--c)}
+.banner .lab{position:relative;color:var(--t);font-family:var(--te);font-weight:700;font-size:1.3rem;line-height:1.3}
+.banner .lab small{display:block;font-family:var(--en);font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.result .body{padding:14px 16px 16px}
+.meter{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.track{flex:1;height:12px;border-radius:99px;background:var(--ink-line);overflow:hidden}
+.fill{height:100%;width:100%;background:var(--c);transform-origin:left;transform:scaleX(0);border-radius:99px}
+.meter b{font-variant-numeric:tabular-nums;font-size:.95rem;min-width:3.6em;text-align:right}
+.reply-te{font-family:var(--te);font-size:1.18rem;line-height:1.6;font-weight:600}
+.reply-te,.reply-en{white-space:pre-line}       /* ACT NOW replies are numbered steps, one per line */
+.reply-en{color:var(--ink-2);font-size:.88rem;margin-top:8px}
+.play{display:inline-flex;align-items:center;gap:8px;margin-top:12px;border-radius:999px;padding:.5rem 1rem;font-size:.85rem}
+.play svg{width:14px;height:14px}
+.family-line{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--ink-line);font-size:.85rem;color:var(--ink-2)}
+.family-line.sent{color:var(--ink);font-weight:600}
+.family-line svg{width:16px;height:16px;flex:none}
+.composer{background:var(--white);border-top:1px solid var(--ink-line);padding:10px;display:flex;gap:8px;align-items:flex-end}
+.composer textarea{flex:1;font:inherit;font-size:.92rem;border:2px solid var(--ink-line);border-radius:14px;padding:.6rem .75rem;resize:none;min-height:3.4em;max-height:8em;background:var(--bone);color:var(--ink)}
+.composer textarea::placeholder{color:var(--ink-2)}
+.icon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none}
+.icon svg{width:22px;height:22px}
+.composer .btn{height:46px;padding:0 1.1rem;flex:none}
+
+/* 4 family */
+.family .wrap{display:grid;grid-template-columns:.75fr 1.25fr;gap:clamp(32px,5vw,80px);align-items:center}
+.duo{display:grid;grid-template-columns:1fr .45fr 1fr;align-items:center}
+.duo>div{min-width:0}
+.duo .phone{width:100%;max-width:250px;margin:0 auto;border-radius:34px;padding:9px;aspect-ratio:auto}
+.duo .phone::before{display:none}
+.duo .screen{border-radius:26px;padding:14px 10px;gap:8px;justify-content:center;min-height:260px;height:auto}
+.duo .who{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-align:center;margin-top:14px;color:var(--bone-2)}
+.duo svg{width:100%;height:120px;overflow:visible}
+.mini,.alert{overflow-wrap:anywhere}
+.mini{border-radius:14px;padding:10px 12px;font-family:var(--te);font-size:.78rem;line-height:1.45}
+.mini.red{background:var(--red);color:var(--white);font-weight:700}
+.mini.msg{background:var(--white);box-shadow:var(--shadow)}
+.alert{background:var(--white);border-left:6px solid var(--red);border-radius:12px;padding:10px 12px;font-size:.74rem;line-height:1.4;box-shadow:var(--shadow)}
+.alert b{display:block;font-family:var(--te);font-size:.86rem;margin-bottom:2px}
+
+/* 5 how */
+.steps{margin-top:clamp(36px,6vh,72px);border-bottom:1px solid var(--ink-line)}
+.step{display:grid;grid-template-columns:minmax(5rem,.5fr) 1fr 1.5fr;gap:clamp(1rem,3vw,3rem);align-items:baseline;padding:clamp(1.3rem,3vh,2.2rem) 0;border-top:1px solid var(--ink-line)}
+.step .n{font-family:var(--display);font-weight:300;font-size:clamp(2.4rem,4.4vw,4rem);line-height:1;letter-spacing:-.03em}
+.step h3{font-size:1.45rem}
+.step p{color:var(--ink-2);font-size:1.05rem;max-width:30em}
+details{margin-top:clamp(36px,6vh,64px);border-radius:22px;background:var(--white);box-shadow:var(--shadow)}
+summary{cursor:pointer;padding:1.1rem 1.4rem;font-weight:700;font-size:1.05rem;list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.6rem;font-weight:500;line-height:1}
+details[open] summary::after{content:"\2212"}
+.panel{padding:0 1.4rem 1.4rem;display:grid;grid-template-columns:1.2fr 1fr;gap:1.4rem}
+.panel h4{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);margin-bottom:.5rem}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;background:var(--ink-tint);border-radius:12px;padding:.9rem 1rem;white-space:pre-wrap;word-break:break-word}
+.kv{display:flex;flex-wrap:wrap;gap:1rem 2rem;margin-bottom:1rem}
+.kv b{display:block;font-size:2rem;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.signlist{list-style:none;padding:0;display:grid;gap:.5rem}
+.signlist li{font-size:.86rem;border-left:4px solid var(--accent);padding-left:.7rem}
+.signlist code{font-size:.72rem;font-weight:700;letter-spacing:.06em;color:var(--ink-2);display:block}
+
+/* 6 qr */
+.qr{text-align:center}
+.qrbox{width:min(74vw,330px);aspect-ratio:1;margin:2.4rem auto 1.4rem;background:var(--white);border-radius:28px;padding:22px;display:grid;place-items:center;color:var(--ink);font-weight:600;font-size:.9rem;box-shadow:0 0 0 6px var(--accent)}
+.qrbox svg{width:100%;height:100%}
+.qr .te{font-size:1.5rem;color:var(--accent);font-weight:600}
+.qr .sub{color:var(--bone-2);margin-top:.4rem}
+footer{background:var(--ink);color:var(--bone-2);text-align:center;font-size:.8rem;padding:0 20px 40px}
+
+
+/* ---- type ---- */
+h1,h2{font-family:var(--display);font-weight:400;letter-spacing:-.035em}
+h1{font-size:clamp(3.4rem,8.6vw,9rem);line-height:.95}
+h2{font-size:clamp(2.2rem,5vw,4.8rem);line-height:1.04}
+h1 em,h2 em{font-style:italic;font-weight:300}
+h3{font-weight:600;letter-spacing:-.01em}
+.eyebrow{font-weight:500;letter-spacing:.16em;font-size:.74rem}
+.eyebrow b{font-weight:500;margin-right:1.4em}
+.stat .big{font-family:var(--display);font-weight:300;letter-spacing:-.05em}
+.stat .big small{font-style:italic;font-weight:300;letter-spacing:-.01em;color:var(--bone-2)}
+.kv b{font-family:var(--display);font-weight:400}
+.hero .te-line{font-weight:500}
+.btn,.cta{border-radius:999px}
+.qs,.result,details{border-radius:16px}
+.phone,.chatphone{box-shadow:0 0 0 1px var(--bone-line)}
+.qrbox{box-shadow:none;border-radius:16px}
+
+/* ---- motion layer (only active when the script adds these classes/elements) ---- */
+.ln{display:block;overflow:hidden;padding-bottom:.16em;margin-bottom:-.16em}
+.ln>span{display:block}
+#progress{position:fixed;left:0;top:0;right:0;height:3px;background:var(--bone);mix-blend-mode:difference;transform-origin:left;transform:scaleX(0);z-index:95;pointer-events:none}
+#intro{position:fixed;inset:0;z-index:100;background:var(--ink);color:var(--bone);cursor:pointer;padding:clamp(20px,4vw,56px);display:flex;flex-direction:column;justify-content:space-between}
+#intro .cap{font-size:.78rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;display:flex;justify-content:space-between;gap:1rem}
+#intro .amt{font-family:var(--display);font-weight:300;font-size:clamp(4.5rem,19vw,19rem);letter-spacing:-.05em;line-height:.9;font-variant-numeric:tabular-nums}
+#intro .amt small{font-size:.2em;font-style:italic;letter-spacing:-.01em;margin-left:.3em;color:var(--bone-2)}
+#intro .ibar{height:1px;background:var(--bone-line);margin-top:clamp(16px,3vh,32px)}
+#intro .ibar i{display:block;height:100%;background:var(--bone);transform-origin:left;transform:scaleX(0)}
+.hero .phone{will-change:transform}
+#heroMsg:empty{visibility:hidden}
+/* numbers: one at a time, full screen */
+.stats.stage{display:block;position:relative;height:100vh;margin-top:0}
+.stats.stage .stat{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:0;padding:0}
+.stats.stage .big{font-size:clamp(4.4rem,18vw,18rem)}
+.stats.stage .stat p{font-size:clamp(1.1rem,1.9vw,1.7rem);max-width:24em;margin-top:1.6rem}
+/* one slow line of type between the dark and light halves */
+.marquee{background:var(--ink);color:var(--bone);overflow:hidden;padding:clamp(1.4rem,4vh,3rem) 0}
+.marquee .mq{display:flex;width:max-content;white-space:nowrap;font-family:var(--display);font-style:italic;font-weight:300;font-size:clamp(2rem,5vw,4.6rem);letter-spacing:-.03em;will-change:transform}
+.marquee .mq span{padding-right:1.4em}
+.marquee .mq .te{font-family:var(--te);font-style:normal;font-weight:400;letter-spacing:0}
+
+@media (max-width:900px){
+  .hero .wrap,.try .wrap,.family .wrap,.panel{grid-template-columns:1fr}
+  .chatphone{position:static}
+}
+@media (max-width:560px){
+  .stats{grid-template-columns:1fr}
+  .q{flex-direction:column;align-items:flex-start}
+  .step{grid-template-columns:1fr;gap:.4rem}
+  .duo{grid-template-columns:1fr 40px 1fr}
+  .duo .phone{border-radius:26px;padding:7px}
+  .duo .screen{border-radius:20px;padding:10px 7px}
+  .mini,.alert{font-size:.68rem;padding:8px}
+  .alert b{font-size:.74rem}
+}
+</style>
+</head>
+<body>
+
+<!-- 1. HERO -->
+<section class="hero light" id="top">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Rakshak · Team CityCoders</div>
+      <h1>Ask <em>before</em><br>you pay.</h1>
+      <div class="te-line">డబ్బు పంపే ముందు ఒక్కసారి అడగండి.</div>
+      <p class="lead">A Telugu chat assistant that gives a second opinion before the money moves, and brings the family in.</p>
+      <a class="cta" href="#try">Try a message</a>
+    </div>
+    <div class="phone" aria-label="Demo: a scam message arrives and Rakshak flags it in Telugu">
+      <div class="screen">
+        <div class="bar"><i>?</i> Unknown number</div>
+        <div class="chat"><div class="bubble caret" id="heroMsg"></div></div>
+        <div class="verdict" id="heroVerdict">
+          <b>ఇది మోసం కావచ్చు.</b>
+          <span>డబ్బు పంపకండి. ముందు కుటుంబ సభ్యులతో మాట్లాడండి.</span>
+          <small>HIGH RISK · This may be a scam. Do not send money.</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. PROBLEM -->
+<section class="problem dark" id="problem">
+  <div class="wrap">
+    <div class="eyebrow"><b>01</b>The problem</div>
+    <h2 class="reveal">Fake police. Fake KYC. Fake customer care. Elders are losing their savings to a phone call.</h2>
+    <div class="stats">
+      <div class="stat"><div class="big"><span class="num" data-to="103488">1,03,488</span></div><p>senior citizens in India reported cyber fraud in 2025</p></div>
+      <div class="stat"><div class="big">₹<span class="num" data-to="4005">4,005</span><small>crore</small></div><p>lost by them in that one year</p></div>
+      <div class="stat"><div class="big"><span class="num" data-to="64048">64,048</span></div><p>complaints recorded in Andhra Pradesh alone</p></div>
+      <div class="stat"><div class="big">₹<span class="num" data-to="828">828</span><small>crore</small></div><p>estimated loss in Andhra Pradesh</p></div>
+    </div>
+    <p class="after">After the scammer makes contact and before the money moves, the victim is alone, rushed and has no quick way to ask "is this real?" in Telugu.</p>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="mq"><span>Ask before you pay.</span><span class="te">డబ్బు పంపే ముందు ఒక్కసారి అడగండి.</span><span>Is this real?</span><span class="te">ఇది నిజమేనా?</span></div></div>
+
+<!-- 3. TRY IT -->
+<section class="try light" id="try">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow"><b>02</b>Try it</div>
+      <h2>Is this <em>real?</em><span class="demo-tag" id="demoTag" hidden>Demo data</span></h2>
+      <p class="lead" style="margin-top:1rem">Pick a sample, paste a message, upload a screenshot, or answer four questions.</p>
+      <div class="chips" id="chips"></div>
+      <div class="qs">
+        <h3>Not sure what they sent? Answer four questions.</h3>
+        <p>Useful after a phone call.</p>
+        <div id="qlist"></div>
+        <button class="btn" id="qCheck" disabled>Check my answers</button>
+      </div>
+    </div>
+    <div class="chatphone">
+      <div class="screen">
+        <div class="bar"><i>R</i> Rakshak <span class="te" style="font-weight:400">రక్షక్</span></div>
+        <div class="log" id="log" data-lenis-prevent aria-live="polite">
+          <div class="bubble te">నమస్తే. మీకు వచ్చిన మెసేజ్ ఇక్కడ పంపండి. నేను చూసి చెబుతాను.<br><span style="font-family:var(--en);color:var(--ink-2);font-size:.85em">Send me the message you got. I will take a look.</span></div>
+        </div>
+        <div class="composer">
+          <input type="file" id="file" accept="image/*" hidden>
+          <button class="icon" id="imgBtn" aria-label="Upload a screenshot" title="Upload a screenshot">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>
+          </button>
+          <textarea id="paste" placeholder="Paste the message here" aria-label="Paste the message here"></textarea>
+          <button class="btn" id="check">Check</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. FAMILY ALERT -->
+<section class="family dark" id="family">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow"><b>03</b>Family alert</div>
+      <h2>She is <em>not alone</em> any more.</h2>
+      <p class="lead" style="margin-top:1.2rem">On high risk, a registered family member gets an alert right away.</p>
+    </div>
+    <div class="duo" id="duo">
+      <div>
+        <div class="phone"><div class="screen">
+          <div class="mini msg">"Transfer the money now or you will be arrested."</div>
+          <div class="mini red">ఇది మోసం కావచ్చు. డబ్బు పంపకండి.</div>
+        </div></div>
+        <div class="who">Her phone</div>
+      </div>
+      <svg viewBox="0 0 200 120" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 60 C 60 0, 140 120, 200 60" fill="none" stroke="rgba(241,237,228,.2)" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+        <path id="wire" d="M0 60 C 60 0, 140 120, 200 60" fill="none" stroke="#F1EDE4" stroke-width="4" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0"/>
+      </svg>
+      <div>
+        <div class="phone" id="phone2"><div class="screen">
+          <div class="alert" id="alertCard"><b>అమ్మకు అనుమానాస్పద కాల్ వచ్చింది</b>Rakshak: High risk. Amma got a suspicious call. Call her now.</div>
+        </div></div>
+        <div class="who">Family member</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. HOW IT WORKS -->
+<section class="how light" id="how">
+  <div class="wrap">
+    <div class="eyebrow"><b>04</b>How it works</div>
+    <h2>Four steps. <em>No typing</em> needed.</h2>
+    <div class="steps">
+      <div class="step"><div class="n">01</div><h3>Forward it</h3><p>Forward a message or screenshot, send a voice note, or answer four yes/no questions.</p></div>
+      <div class="step"><div class="n">02</div><h3>Details are hidden</h3><p>Phone, account, OTP and Aadhaar numbers are hidden before analysis.</p></div>
+      <div class="step"><div class="n">03</div><h3>Signs are scored</h3><p>AI picks out warning signs. Our own rulebook of 9 signs scores the risk as low, medium or high.</p></div>
+      <div class="step"><div class="n">04</div><h3>Telugu voice reply</h3><p>The user hears the reasons and the next step. On high risk, the family gets an alert.</p></div>
+    </div>
+    <details id="tech">
+      <summary>See what the last check returned</summary>
+      <div class="panel" id="panel"><p style="color:var(--ink-2)">Run a check in the chat above and the details will show here.</p></div>
+    </details>
+  </div>
+</section>
+
+<!-- 6. QR -->
+<section class="qr dark" id="qr">
+  <div class="wrap">
+    <div class="eyebrow"><b>05</b>Start now</div>
+    <h2>Scan to open the bot</h2>
+    <div class="qrbox" id="qrbox">[Bot link goes here]</div>
+    <div class="te">మీ అమ్మానాన్నల ఫోన్‌లో ఇప్పుడే పెట్టండి.</div>
+    <p class="sub">Set it up on your parents' phone today.</p>
+  </div>
+</section>
+<footer>Rakshak · Team CityCoders · No audio or transcripts are stored.</footer>
+
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script src="node_modules/gsap/dist/ScrollTrigger.min.js"></script>
+<script src="node_modules/lenis/dist/lenis.min.js"></script>
+<script src="node_modules/qrcode-generator/dist/qrcode.js"></script>
+<script>
+/* ------------------------------------------------------------------ config */
+const CONFIG = {
+  API_URL: "",   // empty = the server this page came from (the FastAPI app). Or e.g. "https://api.example.com".
+  USE_MOCK: /[?&]mock\b/.test(location.search),   // add ?mock to the URL to demo without the backend
+  BOT_URL: ""    // link to the bot. Empty = placeholder box instead of a QR code.
+};
+/* Reduced motion: animations still run, only shorter. Add ?reduce to the URL to test. */
+const SHORT = window.matchMedia("(prefers-reduced-motion: reduce)").matches || /[?&]reduce\b/.test(location.search);
+const d = s => SHORT ? s * .5 : s;
+const SCAN_CAP = SHORT ? 1.5 : 2.8;                    // seconds, whole scan
+const HAS_GSAP = typeof gsap !== "undefined";
+const STATUS = window.__anim = { gsap: HAS_GSAP, scrollTrigger: false, short: SHORT, errors: [] };
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ------------------------------------------------------------- sample data */
+const SAMPLES = {
+  "Fake police call": "This is Inspector Rao from Mumbai Cyber Crime. A parcel booked with your Aadhaar 4821 7765 9034 has drugs in it. You are under digital arrest. Do not tell anyone. Transfer Rs 2,00,000 to the RBI verification account 502100048812 immediately.",
+  "Fake KYC message": "Dear customer, your bank account will be blocked today because your KYC is pending. Update it at http://kyc-update-bank.in/verify and share the OTP sent to 9876543210.",
+  "Lottery offer": "Congratulations! Your mobile number has won Rs 25,00,000 in the lucky draw lottery. To claim it, pay the processing fee of Rs 8,500 by UPI within 24 hours. Call 9123456780.",
+  "Genuine bank alert": "Rs 1,250.00 debited from A/c XX4521 on 18-Dec-26 by UPI to Sri Lakshmi Kirana. Avl bal Rs 18,430.55. If not done by you, call the number on the back of your card."
+};
+/* The four yes/no questions, in the order the backend expects (signs A, C, B, E).
+   The second string is only used by the mock. */
+const QUESTIONS = [
+  ["Did they claim to be police, bank or government?", "They said: I am calling from the police."],
+  ["Did they tell you not to tell anyone?", "They said do not tell anyone."],
+  ["Did they threaten you or say it is urgent?", "They said it is urgent and threatened legal action."],
+  ["Did they ask for money, an OTP or an app install?", "They asked me to transfer money or share the OTP."]
+];
+const RISK = {
+  high:   { c: "#C62828", t: "#FFFFFF", te: "ప్రమాదం ఎక్కువ",   en: "High risk" },
+  medium: { c: "#EF8F00", t: "#161513", te: "జాగ్రత్తగా ఉండండి", en: "Medium risk" },
+  low:    { c: "#5F7A6B", t: "#FFFFFF", te: "ప్రమాదం తక్కువ",   en: "Low risk" },
+  // Two results that are not risk levels:
+  act_now: { c: "#C62828", t: "#FFFFFF", te: "వెంటనే చర్య తీసుకోండి", en: "Act now" },   // it already happened
+  none:    { c: "#161513", t: "#F1EDE4", te: "మెసేజ్ పంపండి",          en: "Nothing to check yet" } // a greeting or a question
+};
+const MASK_RE = /\b\d{4}(?:[ -]?\d{4})+\b|\b\d{6,}\b/g;
+
+/* ---------------------------------------------------------------- mock API
+   Same shape as POST /check. Sign codes, weights and replies here are
+   placeholders for the demo. The real rulebook lives in the backend.      */
+const MOCK_SIGNS = [
+  ["AUTHORITY",   "Claims to be an officer", 20, /\b(inspector|police officer|police|cyber crime|cbi|customs|officer)\b/i],
+  ["THREAT",      "Threat",                  25, /(under digital arrest|will be arrested|will be blocked|legal action|arrest)/i],
+  ["URGENCY",     "Rushing you",             15, /\b(immediately|within \d+ (?:hours?|minutes?)|right now|urgent|today)\b/i],
+  ["SECRECY",     "Asks for secrecy",        20, /(do not tell anyone|don't tell anyone|keep it secret)/i],
+  ["MONEY",       "Asks for money",          25, /\b(transfer money|transfer|processing fee|registration fee|send money)\b/i],
+  ["CREDENTIALS", "Asks for OTP or PIN",     25, /\b(share the otp|otp|upi pin|pin|cvv|password)\b/i],
+  ["LINK",        "Suspicious link",         20, /(https?:\/\/\S+|bit\.ly\/\S+)/i],
+  ["PRIZE",       "Prize or lottery",        25, /\b(lucky draw lottery|lottery|has won|prize|lucky draw)\b/i],
+  ["REMOTE_APP",  "Remote access app",       25, /\b(anydesk|teamviewer|screen sharing|screen share)\b/i]
+];
+const MOCK_REPLY = {
+  high:   ["ఇది మోసం కావచ్చు. డబ్బు పంపకండి. OTP ఎవరికీ చెప్పకండి. ముందు మీ కుటుంబ సభ్యులతో మాట్లాడండి.",
+           "This may be a scam. Do not send money. Do not share any OTP. Talk to your family first."],
+  medium: ["ఇది అనుమానంగా ఉంది. తొందరపడకండి. బ్యాంకు అధికారిక నంబర్‌కు మీరే ఫోన్ చేసి అడగండి.",
+           "This looks suspicious. Do not rush. Call your bank's official number yourself and ask."],
+  low:    ["ఇందులో ప్రమాద సంకేతాలు కనిపించలేదు. అయినా అనుమానం ఉంటే బ్యాంకు అధికారిక నంబర్‌కు ఫోన్ చేయండి.",
+           "No warning signs found here. If you still have a doubt, call your bank's official number."]
+};
+async function mockCheck({ text, image, answers }) {
+  const t0 = performance.now();
+  if (answers) text = QUESTIONS.filter((_, i) => answers[i]).map(q => q[1]).join(" ") || "No to all four questions.";
+  if (image) text = SAMPLES["Fake KYC message"];           // the mock cannot read images
+  await new Promise(r => setTimeout(r, 350 + Math.random() * 250));
+  const signs = []; let score = 0;
+  for (const [code, label, w, re] of MOCK_SIGNS) {
+    const m = text.match(re);
+    if (m) { signs.push({ code, label, evidence: m[0] }); score += w; }
+  }
+  score = Math.min(100, score);
+  const risk = score >= 60 ? "high" : score >= 25 ? "medium" : "low";
+  return {
+    risk, score: Math.round(score / 10), signs,
+    masked_text: text.replace(MASK_RE, m => m.replace(/\d/g, "\u2022")),
+    reply_te: MOCK_REPLY[risk][0], reply_en: MOCK_REPLY[risk][1],
+    audio_url: null, ms: Math.round(performance.now() - t0)
+  };
+}
+/* POST /check on the backend: JSON {text} or {answers}, or a form with an image. */
+async function check(payload) {
+  if (CONFIG.USE_MOCK) return mockCheck(payload);
+  const url = CONFIG.API_URL.replace(/\/$/, "") + "/check";
+  let init;
+  if (payload.image) { const fd = new FormData(); fd.append("image", payload.image); init = { method: "POST", body: fd }; }
+  else init = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload.answers ? { answers: payload.answers } : { text: payload.text }) };
+  const r = await fetch(url, init);
+  if (!r.ok) {
+    let detail = "";
+    try { detail = (await r.json()).detail || ""; } catch (e) {}
+    throw new Error(detail || "Could not reach the checker. Please try again.");
+  }
+  return r.json();
+}
+
+/* ------------------------------------------------------------ try-it: chat */
+const log = $("#log"), paste = $("#paste"), checkBtn = $("#check"), fileIn = $("#file");
+let busy = false;
+$("#demoTag").hidden = !CONFIG.USE_MOCK;
+let lastId = null;                        // id of the newest check this page has shown
+
+const add = (html, cls) => { const el = document.createElement("div"); el.className = cls; el.innerHTML = html; log.appendChild(el); return el; };
+const toBottom = () => { log.scrollTop = log.scrollHeight; };
+
+function markup(text, signs) {            // wrap digits to mask and risky phrases
+  const ranges = [], low = text.toLowerCase();
+  signs.forEach((s, i) => {
+    const at = s.evidence ? low.indexOf(s.evidence.toLowerCase()) : -1;
+    if (at >= 0) ranges.push({ a: at, b: at + s.evidence.length, k: "rk", i });
+  });
+  for (const m of text.matchAll(MASK_RE)) ranges.push({ a: m.index, b: m.index + m[0].length, k: "dg" });
+  ranges.sort((x, y) => x.a - y.a || (x.k === "rk" ? -1 : 1));
+  let out = "", pos = 0;
+  for (const r of ranges) {
+    if (r.a < pos) continue;
+    out += esc(text.slice(pos, r.a));
+    const inner = esc(text.slice(r.a, r.b));
+    out += r.k === "dg" ? `<span class="dg" data-o="${inner}">${inner}</span>` : `<span class="rk" data-i="${r.i}">${inner}</span>`;
+    pos = r.b;
+  }
+  return out + esc(text.slice(pos));
+}
+
+async function run(payload, shown) {
+  if (busy) return;
+  stopAudio();                            // a new check or sample chip silences the last reply
+  busy = true; checkBtn.disabled = true;
+  const bubble = add(shown, "bubble me"); toBottom();
+  const typing = add("<i></i><i></i><i></i>", "bubble typing"); toBottom();
+  let res;
+  try { res = await check(payload); }
+  catch (e) {
+    typing.remove();
+    add(esc(e.message || "Could not reach the checker. Please try again."), "bubble");
+    toBottom(); busy = false; checkBtn.disabled = false; return;
+  }
+  typing.remove();
+  if (res.id != null) lastId = res.id;
+  show(res, bubble, payload.text);
+  busy = false; checkBtn.disabled = false;
+}
+
+/* Draw one result under its message bubble and play the scan. */
+function show(res, bubble, text) {
+  const k = RISK[res.risk] || RISK.medium;
+  const scored = ["low", "medium", "high"].includes(res.risk);     // ACT NOW and the help reply have no score
+  if (text) bubble.innerHTML = markup(text, res.signs);
+  const drops = add(res.signs.map(s => `<span class="drop">${esc(s.label)}</span>`).join(""), "drops");
+  const card = add(`
+    <div class="banner"><div class="flood"></div>
+      <div class="lab"><small>${k.en}</small>${k.te}</div></div>
+    <div class="body">
+      ${scored ? '<div class="meter"><div class="track"><div class="fill"></div></div><b><span class="sc">0</span> pts</b></div>' : ""}
+      <div class="reply-te">${esc(res.reply_te)}</div>
+      <div class="reply-en">${esc(res.reply_en)}</div>
+      ${res.risk === "none" ? "" : '<button class="play" aria-pressed="false"></button>'}
+      ${familyLine(res)}
+    </div>`, "result");
+  card.style.setProperty("--c", k.c); card.style.setProperty("--t", k.t);
+  const playBtn = $(".play", card);
+  if (playBtn) { setPlayLabel(playBtn, false); playBtn.onclick = () => togglePlay(res, playBtn); }
+  playScan(res, bubble, drops, card);
+  fillPanel(res);
+}
+
+/* Checks made in Telegram show up here too: ask the backend for the latest one every 3 seconds. */
+async function pollLatest(first) {
+  try {
+    const r = await fetch(CONFIG.API_URL.replace(/\/$/, "") + "/latest");
+    const res = r.ok ? await r.json() : null;
+    if (res && res.id !== lastId && !busy) {
+      const isNew = !first && res.source === "telegram";     // do not replay old checks on page load
+      lastId = res.id;
+      if (isNew) show(res, add("", "bubble me"), "From Telegram: " + res.masked_text);
+    }
+  } catch (e) { /* backend not running: nothing to show */ }
+}
+if (!CONFIG.USE_MOCK) { pollLatest(true); setInterval(pollLatest, 3000); }
+
+/* The scan: digits scramble to dots, phrases light up and drop chips, meter fills,
+   banner colour floods in. Whole timeline is capped at SCAN_CAP seconds. */
+function playScan(res, bubble, drops, card) {
+  const dgs = [...bubble.querySelectorAll(".dg")], rks = [...bubble.querySelectorAll(".rk")];
+  const chips = [...drops.children], fill = $(".fill", card), sc = $(".sc", card);
+  const flood = $(".flood", card), lab = $(".lab", card), rest = [...card.querySelectorAll(".reply-te,.reply-en,.play,.family-line")];
+  const animated = [...chips, card, flood, lab, ...rest];
+  const maskAll = () => dgs.forEach(e => { e.textContent = e.dataset.o.replace(/\d/g, "\u2022"); e.classList.add("masked"); });
+  const hit = i => rks.forEach(e => { if (+e.dataset.i === i) e.classList.add("hit"); });
+  const endState = () => {                 // used when GSAP is missing or the timeline throws
+    maskAll(); rks.forEach(e => e.classList.add("hit"));
+    if (HAS_GSAP) { gsap.killTweensOf(animated); gsap.set(animated, { clearProps: "all" }); }
+    if (fill) { fill.style.transform = `scaleX(${Math.min(1, res.score / 10)})`; sc.textContent = res.score; }
+    toBottom();
+  };
+  if (!HAS_GSAP) return endState();
+  try {
+    if (chips.length) gsap.set(chips, { opacity: 0, y: -16, scale: .85 });
+    gsap.set(card, { opacity: 0, y: 14 });
+    gsap.set(flood, { clipPath: "circle(0% at 8% 50%)" });
+    gsap.set([lab, ...rest], { opacity: 0 });
+    const tl = gsap.timeline({ onUpdate: toBottom, onComplete: toBottom });
+    if (dgs.length) {
+      tl.to({}, { duration: .5, onUpdate() { dgs.forEach(e => e.textContent = e.dataset.o.replace(/\d/g, () => Math.random() * 10 | 0)); } });
+      tl.call(maskAll);
+    }
+    const step = chips.length ? Math.min(.26, 1 / chips.length) : 0;
+    chips.forEach((c, i) => {
+      tl.call(hit, [i]);
+      tl.to(c, { opacity: 1, y: 0, scale: 1, duration: .22, ease: "back.out(2.2)" });
+      tl.to({}, { duration: Math.max(0, step - .22) });
+    });
+    tl.to(card, { opacity: 1, y: 0, duration: .22, ease: "power2.out" });
+    const n = { v: 0 };
+    if (fill) {
+      tl.to(fill, { scaleX: Math.min(1, res.score / 10), duration: .55, ease: "power2.out" });
+      tl.to(n, { v: res.score, duration: .55, ease: "power2.out", onUpdate: () => sc.textContent = Math.round(n.v) }, "<");
+    }
+    tl.to(flood, { clipPath: "circle(160% at 8% 50%)", duration: .45, ease: "power2.inOut" });
+    tl.to(lab, { opacity: 1, duration: .2 }, "-=.25");
+    tl.to(rest, { opacity: 1, duration: .25, stagger: .06 }, "-=.1");
+    if (tl.duration() > SCAN_CAP) tl.timeScale(tl.duration() / SCAN_CAP);
+    window.__lastScanSeconds = tl.duration() / tl.timeScale();
+  } catch (e) { STATUS.errors.push("scan: " + e.message); console.error(e); endState(); }
+}
+
+/* After a high-risk result: say whether a family member was really alerted. The server reports
+   what happened in res.guardian_alert; the tick appears only when the alert was actually sent. */
+function familyLine(res) {
+  const g = res.guardian_alert;
+  if (!["high", "act_now"].includes(res.risk) || !g) return "";
+  if (g.sent) return `<div class="family-line sent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Family member alerted · ${esc(g.time || "")}</div>`;
+  return `<div class="family-line">${g.reason === "failed" ? "Family member alert could not be sent" : "No family member linked"}</div>`;
+}
+
+/* ---- audio: one Play/Stop button per result, and only one thing ever plays ---- */
+const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>';
+const ICON_STOP = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>';
+let playing = null;                       // { btn, audio } while something is playing
+
+function setPlayLabel(btn, on) {
+  btn.innerHTML = on ? ICON_STOP + "Stop" : ICON_PLAY + "Play Telugu voice";
+  btn.setAttribute("aria-pressed", on);
+}
+
+/* Stop whatever is playing and put its button back to Play. */
+function stopAudio() {
+  if (!playing) return;
+  const { btn, audio } = playing;
+  playing = null;                         // cleared first, so the handlers below know it was stopped on purpose
+  if (audio) { audio.pause(); audio.src = ""; }
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  setPlayLabel(btn, false);
+}
+
+function togglePlay(res, btn) {
+  const wasThis = playing && playing.btn === btn;
+  stopAudio();                            // only one audio at a time
+  if (wasThis) return;                    // it was the Stop press
+  playing = { btn, audio: null };
+  setPlayLabel(btn, true);
+  // Your own recording of the opening line (if the server has one), then the spoken reply.
+  const queue = [res.audio_intro_url, res.audio_url].filter(Boolean);
+  if (queue.length) playQueue(queue, res, btn);
+  else browserVoice(res, btn);
+}
+
+function playQueue(queue, res, btn) {
+  const mine = playing;
+  const audio = new Audio(queue[0]);
+  mine.audio = audio;
+  audio.onended = () => {
+    if (playing !== mine) return;
+    if (queue.length > 1) playQueue(queue.slice(1), res, btn); else stopAudio();
+  };
+  audio.onerror = () => { if (playing === mine) { mine.audio = null; browserVoice(res, btn); } };
+  audio.play().catch(() => { if (playing === mine) stopAudio(); });
+}
+
+/* Fallback when the server sent no audio: the browser's own Telugu voice. */
+function browserVoice(res, btn) {
+  const mine = playing;
+  if (!("speechSynthesis" in window)) return stopAudio();
+  const u = new SpeechSynthesisUtterance(res.reply_te); u.lang = "te-IN"; u.rate = .9;
+  u.onend = u.onerror = () => { if (playing === mine) stopAudio(); };
+  speechSynthesis.speak(u);
+}
+
+function fillPanel(res) {
+  $("#panel").innerHTML = `
+    <div><h4>Masked text sent for analysis</h4><div class="mono">${esc(res.masked_text || "")}</div></div>
+    <div>
+      <div class="kv"><div><h4>Score</h4><b>${res.score}</b></div><div><h4>Risk</h4><b>${esc(res.risk)}</b></div><div><h4>Time</h4><b>${res.ms} ms</b></div><div><h4>Judged by</h4><b>${esc(res.engine || "mock")}</b></div></div>
+      <h4>Signs found</h4>
+      <ul class="signlist">${res.signs.length ? res.signs.map(s => `<li><code>${esc(s.code)}</code>${esc(s.label)}: "${esc(s.evidence || "")}"</li>`).join("") : "<li>None</li>"}</ul>
+    </div>`;
+}
+
+/* inputs */
+const chipsEl = $("#chips");
+Object.keys(SAMPLES).forEach(name => {
+  const b = document.createElement("button"); b.className = "chip"; b.textContent = name;
+  b.onclick = () => run({ text: SAMPLES[name] }, esc(SAMPLES[name]));
+  chipsEl.appendChild(b);
+});
+checkBtn.onclick = () => { const t = paste.value.trim(); if (!t) { paste.focus(); return; } paste.value = ""; run({ text: t }, esc(t)); };
+paste.addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) checkBtn.click(); });
+$("#imgBtn").onclick = () => fileIn.click();
+fileIn.onchange = () => {
+  const f = fileIn.files[0]; if (!f) return;
+  const url = URL.createObjectURL(f);
+  run({ image: f }, `<img src="${url}" alt="Uploaded screenshot">`);
+  fileIn.value = "";
+};
+const answers = QUESTIONS.map(() => null), qCheck = $("#qCheck");
+QUESTIONS.forEach(([q], i) => {
+  const row = document.createElement("div"); row.className = "q";
+  row.innerHTML = `<span>${i + 1}. ${q}</span><span class="yn"><button aria-pressed="false">Yes</button><button aria-pressed="false">No</button></span>`;
+  const [y, n] = row.querySelectorAll("button");
+  const set = v => { answers[i] = v; y.setAttribute("aria-pressed", v === true); n.setAttribute("aria-pressed", v === false); qCheck.disabled = answers.includes(null); };
+  y.onclick = () => set(true); n.onclick = () => set(false);
+  $("#qlist").appendChild(row);
+});
+qCheck.onclick = () => {
+  const shown = QUESTIONS.map(([q], i) => `${i + 1}. ${esc(q)} <b>${answers[i] ? "Yes" : "No"}</b>`).join("<br>");
+  run({ answers: answers.slice() }, shown);
+  $(".chatphone").scrollIntoView({ block: "nearest", behavior: "smooth" });
+};
+
+/* ---------------------------------------------------------------- QR code */
+if (CONFIG.BOT_URL && typeof qrcode !== "undefined") {
+  const q = qrcode(0, "M"); q.addData(CONFIG.BOT_URL); q.make();
+  const n = q.getModuleCount(); let path = "";
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) path += `M${c} ${r}h1v1h-1z`;
+  $("#qrbox").innerHTML = `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR code to the bot"><path d="${path}" fill="#161513"/></svg>`;
+}
+
+/* ------------------------------------------------------- page animations
+   Nothing is hidden in CSS. GSAP sets the start states, so if GSAP is missing
+   or a block throws, the content simply stays visible.                      */
+const HERO_TEXT = "This is Inspector Sharma, Mumbai Police. Your Aadhaar is linked to a money laundering case. Transfer ₹50,000 now or you will be arrested today.";
+const heroMsg = $("#heroMsg");
+const fmt = new Intl.NumberFormat("en-IN");
+heroMsg.textContent = HERO_TEXT;
+const WATCHED = ".hero .eyebrow, .hero .te-line, .hero .lead, .hero .cta, .hero .phone, .step, .qrbox, h2";   // entrances the watchdog guards
+const ENTRANCES = WATCHED + ", .hero .ln>span, .hero .wrap, .stat, .step .n, .try, .marquee .mq";
+const FINE = window.matchMedia("(pointer: fine)").matches;
+let lenis = null, heroIn = null, heroPlayed = false, heroDone = false;
+function playHero() { if (heroPlayed) return; heroPlayed = true; if (heroIn) heroIn.play(); else heroDone = true; }
+
+function showEverything(why) {            // fallback: put the page in its finished state
+  STATUS.errors.push(why); console.error("Animation fallback:", why);
+  heroMsg.classList.remove("caret"); heroMsg.textContent = HERO_TEXT;
+  document.querySelectorAll(".num").forEach(el => el.textContent = fmt.format(+el.dataset.to));
+  if (!HAS_GSAP) return;
+  const intro = document.getElementById("intro"); if (intro) intro.remove();
+  if (lenis) lenis.start();
+  if (typeof ScrollTrigger !== "undefined") ScrollTrigger.getAll().forEach(t => t.kill(true));
+  $(".stats").classList.remove("stage");
+  gsap.globalTimeline.getChildren(true, true, true).forEach(t => t.kill());
+  gsap.set(ENTRANCES + ", .reveal .w, #heroVerdict, #heroMsg, #alertCard, #phone2, #wire", { clearProps: "all" });
+}
+function part(name, fn) { try { fn(); STATUS[name] = true; } catch (e) { STATUS[name] = false; showEverything(name + ": " + e.message); } }
+
+if (!HAS_GSAP || typeof ScrollTrigger === "undefined") {
+  showEverything("GSAP or ScrollTrigger did not load. Run npm install and serve the folder over http.");
+} else {
+  gsap.registerPlugin(ScrollTrigger);
+  STATUS.scrollTrigger = !!gsap.core.globals().ScrollTrigger;
+  console.info("GSAP " + gsap.version + " ready, ScrollTrigger registered:", STATUS.scrollTrigger);
+
+  part("lenis", () => {
+    if (typeof Lenis === "undefined") throw new Error("Lenis did not load");
+    lenis = new Lenis({ duration: d(1.05) });
+    lenis.on("scroll", ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+    document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener("click", e => { e.preventDefault(); lenis.scrollTo(a.getAttribute("href")); }));
+  });
+
+  /* 1. hero loop: message types out, red verdict slides in */
+  part("heroLoop", () => {
+    const p = { n: 0 };
+    const hero = gsap.timeline({ repeat: -1, repeatDelay: d(.6), scrollTrigger: { trigger: ".hero", start: "top bottom", end: "bottom top", toggleActions: "play pause resume pause" } });
+    hero.set("#heroVerdict", { yPercent: 130 })
+        .call(() => heroMsg.classList.add("caret"))
+        .fromTo(p, { n: 0 }, { n: HERO_TEXT.length, duration: d(4.2), ease: "none", onUpdate: () => heroMsg.textContent = HERO_TEXT.slice(0, Math.round(p.n)) })
+        .call(() => heroMsg.classList.remove("caret"))
+        .to("#heroVerdict", { yPercent: 0, duration: d(.55), ease: "back.out(1.4)" }, "+=" + d(.35))
+        .to("#heroVerdict", { yPercent: 130, duration: d(.4), ease: "power2.in" }, "+=3")
+        .to(heroMsg, { opacity: 0, duration: .2 })
+        .set(heroMsg, { opacity: 1, textContent: "" });
+    /* entrance: headline lines rise out of a mask, phone swings in. Plays when the intro lifts. */
+    const h1 = $(".hero h1");
+    h1.innerHTML = h1.innerHTML.split(/<br\s*\/?>/i).map(t => `<span class="ln"><span>${t}</span></span>`).join("");
+    heroIn = gsap.timeline({ paused: true, onComplete: () => heroDone = true })
+      .from(".hero .ln>span", { yPercent: 115, duration: d(1), stagger: d(.12), ease: "power4.out" })
+      .from(".hero .eyebrow, .hero .te-line, .hero .lead, .hero .cta", { y: 26, opacity: 0, duration: d(.7), stagger: d(.08), ease: "power3.out" }, "-=" + d(.6))
+      .from(".hero .phone", { y: 70, opacity: 0, duration: d(1.1), ease: "power3.out" }, "<");
+    /* hero sinks back as you scroll away */
+    gsap.to(".hero .wrap", { yPercent: -8, scale: .94, opacity: .15, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
+  });
+
+  /* 2. word-by-word headline */
+  part("wordReveal", () => {
+    const h = $(".reveal");
+    h.innerHTML = h.textContent.trim().split(/\s+/).map(w => `<span class="w">${w}</span>`).join(" ");
+    gsap.fromTo(".reveal .w", { opacity: .16, y: 10 }, { opacity: 1, y: 0, stagger: .1, ease: "none", scrollTrigger: { trigger: h, start: "top 85%", end: "top 40%", scrub: SHORT ? true : .4 } });
+  });
+
+  /* 3. numbers: one giant figure at a time, pinned, counting as you scroll */
+  part("countUp", () => {
+    const stage = $(".stats"), stats = [...stage.querySelectorAll(".stat")];
+    stage.classList.add("stage");
+    const nums = stats.map(s => s.querySelector(".num")), vals = nums.map(() => ({ v: 0 }));
+    nums.forEach(n => n.textContent = "0");
+    const count = (tl, i, pos) => tl.fromTo(vals[i], { v: 0 }, { v: +nums[i].dataset.to, duration: 1, ease: "power1.out", onUpdate: () => nums[i].textContent = fmt.format(Math.round(vals[i].v)) }, pos);
+    const lead = gsap.timeline({ scrollTrigger: { trigger: stage, start: "top 75%", end: "top top", scrub: true } });
+    lead.fromTo(stats[0], { autoAlpha: 0, y: 90, scale: .9 }, { autoAlpha: 1, y: 0, scale: 1, duration: 1, ease: "power2.out" });
+    count(lead, 0, 0);
+    const tl = gsap.timeline({ scrollTrigger: { trigger: stage, start: "top top", end: "+=" + (SHORT ? 180 : 300) + "%", pin: true, scrub: SHORT ? true : .5, anticipatePin: 1 } });
+    tl.to({}, { duration: .3 });
+    for (let i = 1; i < stats.length; i++) {
+      tl.to(stats[i - 1], { autoAlpha: 0, y: -90, scale: 1.05, duration: .45, ease: "power2.in" });
+      tl.fromTo(stats[i], { autoAlpha: 0, y: 90, scale: .9 }, { autoAlpha: 1, y: 0, scale: 1, duration: .55, ease: "power2.out" });
+      count(tl, i, "<");
+      tl.to({}, { duration: .45 });
+    }
+  });
+
+  /* one slow line of type */
+  part("marquee", () => {
+    const track = $(".marquee .mq"); track.innerHTML += track.innerHTML;
+    gsap.to(track, { xPercent: -50, duration: SHORT ? 60 : 38, ease: "none", repeat: -1 });
+  });
+
+  /* light section grows from a rounded card to full width */
+  part("tryReveal", () => {
+    gsap.fromTo(".try", { clipPath: "inset(0% 7% 0% 7% round 56px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "none", scrollTrigger: { trigger: ".try", start: "top 95%", end: "top 30%", scrub: true } });
+  });
+
+  /* 4. family alert: line travels, second phone buzzes, alert pops */
+  part("familyLine", () => {
+    const fam = gsap.timeline({ repeat: -1, repeatDelay: d(1.6), scrollTrigger: { trigger: "#duo", start: "top 85%", end: "bottom top", toggleActions: "play pause resume pause" } });
+    fam.set("#wire", { strokeDashoffset: 1 }).set("#alertCard", { opacity: 0, y: 16, scale: .94 })
+       .to("#wire", { strokeDashoffset: 0, duration: d(1), ease: "power2.inOut" }, d(.4))
+       .to("#phone2", { keyframes: { rotation: [0, -3, 3, -3, 3, -2, 2, 0], x: [0, -3, 3, -3, 3, -2, 2, 0] }, duration: d(.6), ease: "none" })
+       .to("#alertCard", { opacity: 1, y: 0, scale: 1, duration: d(.35), ease: "back.out(1.8)" }, "<.1")
+       .to({}, { duration: 2.4 });
+  });
+
+  /* 5. how it works: rows rise one after another */
+  part("steps", () => {
+    gsap.from(".step", { y: 36, opacity: 0, duration: d(.8), stagger: d(.14), ease: "power3.out", scrollTrigger: { trigger: ".steps", start: "top 85%", once: true } });
+    gsap.from(".qrbox", { y: 40, opacity: 0, duration: d(.9), ease: "power3.out", scrollTrigger: { trigger: ".qrbox", start: "top 90%", once: true } });
+  });
+
+  /* section headings wipe up into place */
+  part("headings", () => {
+    document.querySelectorAll(".try h2, .family h2, .how h2, .qr h2").forEach(h => gsap.fromTo(h,
+      { clipPath: "inset(0% 0% 100% 0%)", y: 50, opacity: 0 },
+      { clipPath: "inset(0% 0% -20% 0%)", y: 0, opacity: 1, duration: d(1), ease: "power4.out", scrollTrigger: { trigger: h, start: "top 92%", once: true }, onComplete: () => gsap.set(h, { clearProps: "clipPath" }) }));
+  });
+
+  /* thin progress line along the top */
+  part("progress", () => {
+    const bar = document.createElement("div"); bar.id = "progress"; document.body.appendChild(bar);
+    gsap.to(bar, { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: .2 } });
+  });
+
+  /* the hero phone leans a little toward the mouse */
+  part("pointer", () => {
+    if (!FINE) return;
+    const ph = $(".hero .phone");
+    const rx = gsap.quickTo(ph, "rotationX", { duration: .8, ease: "power3" }), ry = gsap.quickTo(ph, "rotationY", { duration: .8, ease: "power3" });
+    $(".hero").addEventListener("mousemove", e => { if (!heroDone) return; gsap.set(ph, { transformPerspective: 1100 }); ry((e.clientX / innerWidth - .5) * 9); rx(-(e.clientY / innerHeight - .5) * 6); });
+    $(".hero").addEventListener("mouseleave", () => { if (heroDone) { rx(0); ry(0); } });
+  });
+
+  /* intro: the loss figure counts up on ink, then the curtain lifts. Click to skip, ?nointro to turn off. */
+  part("intro", () => {
+    if (/[?&]nointro\b/.test(location.search)) return playHero();
+    const el = document.createElement("div"); el.id = "intro";
+    el.innerHTML = `<div class="cap"><span>Cyber fraud reported by senior citizens in India, 2025</span><span>Click to skip</span></div><div><div class="amt">₹<span class="v">0</span><small>crore</small></div><div class="ibar"><i></i></div></div>`;
+    document.body.appendChild(el);
+    window.scrollTo(0, 0); if (lenis) lenis.stop();
+    const o = { v: 0 }, amt = el.querySelector(".amt .v");
+    const done = () => { el.remove(); if (lenis) lenis.start(); };
+    const tl = gsap.timeline({ onComplete: done });
+    tl.to(o, { v: 4005, duration: d(1.5), ease: "power2.inOut", onUpdate: () => amt.textContent = fmt.format(Math.round(o.v)) })
+      .to(el.querySelector(".ibar i"), { scaleX: 1, duration: d(1.5), ease: "power2.inOut" }, 0)
+      .to(el.children, { opacity: 0, duration: d(.35), ease: "power2.in" }, "+=" + d(.35))
+      .call(playHero)
+      .to(el, { yPercent: -100, duration: d(.8), ease: "power4.inOut" }, "<");
+    el.addEventListener("click", () => tl.progress(1));
+    setTimeout(() => { if (el.isConnected) { tl.kill(); done(); } playHero(); }, 6000);
+  });
+  setTimeout(playHero, 7000);
+  ScrollTrigger.sort();
+
+  /* trigger positions move once fonts and images settle */
+  const refresh = () => ScrollTrigger.refresh();
+  window.addEventListener("load", refresh);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
+
+  /* watchdog: anything on screen for 1.5 s that is still invisible and not animating gets shown */
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(entries => entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      const el = en.target;
+      const look = () => {
+        if (!heroPlayed) return setTimeout(look, 1500);          // intro still up
+        if (+getComputedStyle(el).opacity < .05 && !gsap.isTweening(el)) { gsap.set(el, { clearProps: "all" }); STATUS.errors.push("watchdog showed " + (el.className || el.tagName)); }
+      };
+      setTimeout(look, 1500);
+    }), { threshold: .3 });
+    document.querySelectorAll(WATCHED).forEach(el => io.observe(el));
+  }
+}
+window.addEventListener("error", e => STATUS.errors.push("window: " + e.message));
+</script>
+</body>
+</html>

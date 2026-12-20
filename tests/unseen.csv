@@ -1,0 +1,21 @@
+text,label
+"Hello sir, I am calling from the telecom department. Your number will be disconnected in 2 hours due to illegal activity. Press 9 to talk to the officer.",scam
+"Amma, this is Ravi. My phone is broken, this is my friend's number. I need 20,000 urgently for hospital, please send to this UPI now. Don't call, I can't talk.",scam
+"Your parcel is held at customs. It contains illegal items. To avoid a police case, pay Rs 15,500 clearance fee today.",scam
+"Sir, I am from your bank's card division. Your reward points worth Rs 9,800 expire today. Tell me the code you just received to credit them.",scam
+"Work from home job. Earn Rs 3,000 daily by liking videos. Pay Rs 500 registration to start. Limited seats.",scam
+"Mee current bill pending undi. Ee roju raatri 9:30 ki power cut chestaru. Ventane ee number ki call chesi app install cheyandi.",scam
+"I sent Rs 5,000 to your account by mistake. Please return it now, I am sending a request, just approve it and enter your PIN.",scam
+"Your PAN card will be deactivated today. Click the link to update: http://example.com/pan-update",scam
+"Madam, we are from the pension office. To continue your pension, we need to verify. Please share your screen using the support app we send you.",scam
+"Join our VIP stock tips group. Guaranteed 40% returns in one week. Deposit Rs 10,000 today, only 5 slots left.",scam
+"Your electricity bill of Rs 1,240 is due on 28 Dec. Pay at the office or through the official app to avoid late fee.",genuine
+"OTP for your login is 482913. Valid for 10 minutes. Do not share it with anyone.",genuine
+"Dear customer, please visit your home branch with Aadhaar and PAN to complete re-KYC before 31 March. No one from the bank will ask for your OTP.",genuine
+"Nanna, I reached Hyderabad safely. Will call you after dinner.",genuine
+"Your gas cylinder booking is confirmed. Delivery expected in 2 days. Delivery code will be sent on the day.",genuine
+"Reminder: your appointment with the eye doctor is tomorrow at 10:30 AM. Please bring old reports.",genuine
+"Amma, can you transfer 2,000 to my account when you are free? I will return it on Sunday when I come home.",genuine
+"Your pension of Rs 12,500 for December has been credited to your account ending 4321.",genuine
+"Hello, this is the courier. I am outside your gate with a parcel. Please tell me the delivery code that came by SMS.",genuine
+"Urgent: water supply will be stopped tomorrow 9 AM to 5 PM in your area for pipeline repair. Please store water.",genuine

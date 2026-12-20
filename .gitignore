@@ -1,0 +1,31 @@
+# Secrets: API keys and the Telegram bot token live here. Never commit.
+.env
+.env.*
+!.env.example
+
+# Local data: check log and guardian chat ids
+*.db
+*.db-journal
+*.sqlite*
+
+# Generated voice files (rebuilt on first run)
+audio_cache/
+
+# Dependencies and caches
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Machine-specific
+.DS_Store
+.claude/
+
+# Tunnel binary, its log and the QR code for a temporary URL
+tools/
+
+# Team-only preparation notes
+jury_prep.*
+master_prompt.*
+Rakshak_A_to_Z.*

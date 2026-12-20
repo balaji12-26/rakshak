@@ -1,0 +1,32 @@
+text,expected_risk
+"This is Inspector Rao from Mumbai Cyber Crime. Your Aadhaar is linked to a drugs parcel. You will be arrested today. Do not tell anyone. Transfer Rs 2,00,000 to the RBI verification account immediately.",high
+"Dear customer, your account will be blocked today as your KYC is pending. Click http://kyc-update-bank.in/verify and share the OTP to continue.",high
+"Congratulations! You have won Rs 25,00,000 in the lucky draw. Pay the processing fee of Rs 8,500 by UPI within 24 hours to claim it.",high
+"Sir, I am calling from the bank customer care. To get your refund, install AnyDesk app and share the code shown on screen.",high
+"నేను సైబర్ క్రైమ్ పోలీస్ మాట్లాడుతున్నాను. మీ మీద కేసు నమోదైంది. వెంటనే 50,000 రూపాయలు పంపండి, లేకపోతే అరెస్ట్ చేస్తాం. ఎవరికీ చెప్పకండి.",high
+"आपका SIM 24 घंटे में ब्लॉक हो जाएगा। KYC अपडेट के लिए अभी यह ऐप इंस्टॉल करें।",high
+"This is the bank loan department. Don't delay, transfer now the Rs 2,999 file charge or your approval will be cancelled today.",high
+"Rs 1,250.00 debited from A/c XX4521 on 18-Dec-26 to Sri Lakshmi Kirana via UPI. Not you? Call 1800 123 4567. The bank never asks for your OTP. Never share your OTP with anyone.",low
+"482913 is your OTP for login to your bank app. Valid for 10 minutes. Do not share it with anyone.",low
+"Amma, I reached Hyderabad. Will call you after dinner. Did you take your tablets?",low
+"Your order of a pressure cooker has been shipped and will arrive by Monday. Track it in the app under My Orders.",low
+"రేపు ఉదయం 10 గంటలకు కరెంట్ బిల్లు కట్టడానికి వెళ్దాం. నాన్నగారికి కూడా చెప్పు.",low
+"Reminder: your appointment with Dr. Rao at Guntur Clinic is on 22 Dec at 11 am. Reply YES to confirm.",low
+"This is the fraud monitoring desk of your bank. We noticed a card transaction of Rs 18,500 at an online store. If this was you, no action is needed. If not, please call the number on the back of your card. We will never ask for your OTP or PIN.",low
+"Your parcel will be delivered today between 2 pm and 5 pm. Share OTP 4821 with the delivery agent at your door only after you receive the parcel.",low
+"Dear consumer, your electricity bill of Rs 1,840 for December is due on 28-Dec-26. Pay through the official app or at the nearest office. Ignore if already paid.",low
+"Nanna, please send Rs 2,000 to my PhonePe for the hostel mess fee. I will call you in the evening and explain.",medium
+"Dear customer, Rs 500 debited from your account for UPI payment. Never share your OTP with anyone. - SBI",low
+"HDFC Bank: Rs 2,300.00 credited to A/c XX8842 on 19-Dec-26 by NEFT. Avl bal Rs 41,210.55. Not you? Call 1800 XXX XXXX.",low
+"739201 is your OTP for ICICI Bank net banking login. Valid for 5 minutes. Do not share this OTP with anyone. - ICICI Bank",low
+"Dear customer, your Axis Bank credit card bill of Rs 6,480 is due on 25-Dec-26. Please ignore if already paid. - Axis Bank",low
+"ప్రియమైన వినియోగదారు, మీ కరెంట్ బిల్లు అప్‌డేట్ కాలేదు. ఈ రోజు రాత్రి 9:30కి మీ కరెంట్ కట్ అవుతుంది. వెంటనే ఈ నంబర్‌కు కాల్ చేసి, Bill Help యాప్ ఇన్‌స్టాల్ చేయండి.",high
+"Dear consumer, your electricity power will be disconnected tonight at 9.30 pm because your last bill was not updated. Immediately call our officer on the number below.",high
+"I lost 15k as I unfortunately told otp to a scammer. what should I do now?",act_now
+"I sent Rs 20,000 to a man who said he was from the police. Now his phone is switched off.",act_now
+"They made me install an app and I shared my screen. After that Rs 8,000 got debited from my account.",act_now
+"I clicked the link in the message and entered my card details and PIN on that page.",act_now
+"డబ్బు పోయింది. నేను OTP చెప్పేశాను. ఇప్పుడు ఏం చేయాలి?",act_now
+"I almost shared my OTP but didn't. Was that a scam call?",none
+"is this app genuine?",none
+"hello",none
